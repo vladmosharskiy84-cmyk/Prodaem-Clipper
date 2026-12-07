@@ -68,13 +68,18 @@ MSTYLES = {
     "ulica": {"name": "Улица", "frame": "full", "grade": "warm", "intro": "none", "subs": "word_bottom", "acc": "big_top", "zoom": 1.12},
     "holod": {"name": "Холодное окно", "frame": "card45", "grade": "cold", "intro": "bw_title", "subs": "phrase", "acc": "inline", "zoom": 1.08},
     "shirokiy": {"name": "Широкий тёплый", "frame": "cinema", "grade": "warm", "intro": "top_title", "subs": "word_chest", "acc": "inline", "zoom": 1.08},
+    # формат «Влог / экшн»: движ на весь кадр, почти без зума (не резать экшн), цвет без ч/б, тема серии сверху,
+    # субтитры фразой — говорят несколько людей, по одному слову не успеть прочитать
+    "vlog_action": {"name": "Экшн", "kind": "vlog", "frame": "full", "grade": "punch", "intro": "bw_title", "subs": "phrase", "acc": "inline", "zoom": 1.03},
+    "vlog_tema": {"name": "Влог · тема сверху", "kind": "vlog", "frame": "full", "grade": "natural", "intro": "top_title", "subs": "phrase", "acc": "inline", "zoom": 1.02},
+    "vlog_kino": {"name": "Влог · кино", "kind": "vlog", "frame": "cinema", "grade": "warm", "intro": "top_title", "subs": "word_bottom", "acc": "inline", "zoom": 1.04},
 }
 
 
 def mstyles_public():
     """Готовые стили для окна выбора: всё, чтобы нарисовать мини-телефон на CSS (размеры в пикселях ролика 1080×1920)."""
-    keys = ("key", "name", "frame", "grade", "intro", "subs", "acc", "fw", "fh", "fr", "fx", "fy", "sub_y", "top_y", "title_y")
-    return [{k: v for k, v in resolve_style({"mstyle": key}, "preview").items() if k in keys} for key in MSTYLES]
+    keys = ("key", "name", "kind", "frame", "grade", "intro", "subs", "acc", "fw", "fh", "fr", "fx", "fy", "sub_y", "top_y", "title_y")
+    return [dict({"kind": "stories"}, **{k: v for k, v in resolve_style({"mstyle": key}, "preview").items() if k in keys}) for key in MSTYLES]
 
 
 def resolve_style(o, src):
@@ -91,10 +96,15 @@ def resolve_style(o, src):
             v = seq[h % len(seq)]
             h //= len(seq)
             return v
-        st = {"key": "mine", "frame": pick(list(FRAMES)), "grade": pick(list(GRADES)),
-              "intro": pick(["stair", "none", "bw_title", "top_title"]),
-              "subs": pick(["word_chest", "word_bottom", "word_red", "phrase"]), "acc": pick(["inline", "big_top"]),
-              "zoom": pick([1.06, 1.08, 1.1, 1.12, 1.15])}
+        if o.get("vlog"):                        # влог/экшн: весь кадр или кино, цвет, тема сверху, фраза
+            st = {"key": "mine", "kind": "vlog", "frame": pick(["full", "full", "cinema"]), "grade": pick(["punch", "natural", "warm"]),
+                  "intro": pick(["top_title", "bw_title"]), "subs": pick(["phrase", "phrase", "word_bottom"]), "acc": "inline",
+                  "zoom": pick([1.02, 1.03, 1.04])}
+        else:
+            st = {"key": "mine", "frame": pick(list(FRAMES)), "grade": pick(list(GRADES)),
+                  "intro": pick(["stair", "none", "bw_title", "top_title"]),
+                  "subs": pick(["word_chest", "word_bottom", "word_red", "phrase"]), "acc": pick(["inline", "big_top"]),
+                  "zoom": pick([1.06, 1.08, 1.1, 1.12, 1.15])}
         if st["intro"] == "bw_title" and st["grade"] == "bw":
             st["intro"] = "top_title"            # ч/б начало на ч/б ролике не видно
         if st["acc"] == "big_top" and st["subs"] == "phrase":

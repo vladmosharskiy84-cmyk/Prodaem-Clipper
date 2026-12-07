@@ -2765,6 +2765,13 @@ class Handler(BaseHTTPRequestHandler):
             if path == "/edstrip.jpg":               # полоса кадров для таймлайна редактора
                 f = ED_STRIP["png"]
                 return self._send(200, Path(f).read_bytes(), "image/jpeg") if f and Path(f).exists() else self._send(404)
+            if path == "/hookfont":                  # свой шрифт главных слов — чтобы пример в окне рисовался им
+                n = q.get("n", "")
+                f = m.FONT_DIR / n
+                if not re.fullmatch(r"hook_user_[^/\\]+\.(ttf|otf)", n, re.I) or not f.is_file():
+                    return self._send(404)
+                return self._send(200, f.read_bytes(), "font/otf" if n.lower().endswith(".otf") else "font/ttf",
+                                  {"Cache-Control": "max-age=86400"})
             if path == "/ex.jpg":                    # готовые картинки-примеры стилей и форматов (ex_*.jpg)
                 n = q.get("n", "")
                 f = Path(__file__).resolve().parent / f"ex_{n}.jpg"

@@ -921,8 +921,8 @@ def chance_model(say=None, only=None):
     videos = []
     for v in srv.get("videos") or []:
         a = accs.get(v.get("acc")) or {}
-        if a.get("on") is False or (only is not None and str(v.get("acc", "")).lower() not in only):
-            continue                             # только аккаунты этого профиля
+        if a.get("on") is False or (only and str(v.get("acc", "")).lower() not in only):
+            continue                             # только аккаунты этого профиля; своих нет — учимся на всех
         need = int((offs.get(a.get("offer")) or {}).get("min") or 0) or int(s.get("min_views") or 6000)
         videos.append({"id": str(v["id"]), "acc": v["acc"], "desc": v.get("desc") or "", "views": int(v.get("views") or 0),
                        "dur": float(v.get("dur") or 0), "ts": int(v.get("ts") or 0), "min": need})
