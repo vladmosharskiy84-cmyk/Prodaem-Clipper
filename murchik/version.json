@@ -1,7 +1,7 @@
 {
-  "version": "2026.12.07 12:45",
-  "time": 1796640312.294079,
-  "notes": "Мурчик: пример «Как будет в TikTok» не уезжает при прокрутке; свои шрифты видны в примере",
+  "version": "2026.12.08 10:51",
+  "time": 1796719881.2437072,
+  "notes": "Мурчик: ссылку можно вставить прямо в рамку «Кинь видео или ссылку» или нажать Ctrl+V в окне",
   "files": {
     "montage.py": "976fb37262e385f9db1cffa4b8e2fee9b61492b558d3ac378907d2d1f77c7f7b",
     "review.py": "41ff50d5c9d27e926846240a27ec9c47390273bb9885b07e9df05eeba6bfe4ac",
@@ -10,7 +10,7 @@
     "clipfinder.py": "cfc0f40ec627eb3086312eb62b499e6382b78c8068702bd18dca40ed5d150645",
     "updater.py": "114986a1fe27ea04dbfdf1f36bcd76e0757d1a19bdc84fc961704badbe444849",
     "webapp.py": "255ff3d49eba4e5c4d0638a885107fafe94912f22a12dc709854ee75745d01a1",
-    "ui.html": "0d392112fbdac72f462c631f7d217c8ff09ba1f64d4475fad475dcf0176effd8",
+    "ui.html": "0eb786614335cfc4e80ed7c6fa336336b7714aa5ce09d9acf10e6de271b70a6b",
     "logo_src.png": "e43b51bb73da86652be2c2adac971e5b39557d895d84a4c2449e9b99f95c1739",
     "highlights.py": "1e9b6942cfbc2de55466c191e0d50fe8db23d159e5ae78d98fcb826623e5091d",
     "accounts.py": "44233e4853f0a7c947f688941fd685d8a0f302e5d8b073e68296764ffe2e4699",

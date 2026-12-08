@@ -451,7 +451,7 @@ body.leaving .app{opacity:0;transform:scale(.985);transition:opacity .35s,transf
 .rxsubs{position:absolute;left:50%;transform:translateX(-50%);bottom:7%;font-family:Rubik,var(--display,inherit);font-weight:800;color:#eeff00;font-size:6.2cqw;letter-spacing:.02em;white-space:nowrap;
   text-shadow:-2px -2px 0 #000,2px -2px 0 #000,-2px 2px 0 #000,2px 2px 0 #000,0 3px 6px #000a;cursor:grab;touch-action:none;user-select:none;padding:4px 8px;border-radius:8px;outline:1px dashed transparent;transition:outline-color .2s}
 .rxsubs:hover{outline-color:#ffffff66}.rxsubs.drag{cursor:grabbing;outline-color:#eeff00}
-.blogset{display:flex;flex-direction:column;gap:14px}.blogmode #ov{display:none}.blogmode .stage{cursor:default;pointer-events:none}.drop.sm{padding:18px 12px}.drop.sm b{font-size:14px}.drop.sm span{font-size:12px}
+.blogset{display:flex;flex-direction:column;gap:14px}.blogmode #ov{display:none}.blogmode .stage{cursor:default;pointer-events:none}.drop.sm{padding:18px 12px}.drop.sm b{font-size:14px}.drop.sm span{font-size:12px}.dlink{display:flex;gap:6px;width:100%;margin-top:4px;cursor:default}.dlink .inp{flex:1;min-width:0;height:36px;font-size:13px}.dlink .btn{height:36px;padding:0 14px;width:auto;flex:none;margin:0}
 .blogmain{grid-column:1/3;display:flex;flex-direction:column;gap:14px}
 .drop{border:2px dashed var(--line);border-radius:18px;padding:46px 20px;display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;cursor:pointer;transition:border-color .25s,background .25s}
 .drop svg{width:44px;height:44px;color:var(--mut)}.drop b{font-size:17px}.drop span{color:var(--mut);font-size:13px}.drop em{font-style:normal;color:var(--a2);font-size:13px;min-height:16px}
@@ -1901,8 +1901,8 @@ async function blogMode(){document.documentElement.dataset.theme="redblack";
   $(".qbtns").innerHTML=`${r0.owner?`<div class="mkind"><p class="label step"><b>1</b>Что за видео</p><div class="mkinds" id="bl_kind">
       <button data-k="stories"><i>📖</i><b>Истории</b><small>говорит в камеру: жизнь, деньги, мотивация</small></button>
       <button data-k="vlog"><i>🎬</i><b>Влог / экшн</b><small>движ, игры, поездки: экшн, угар, развязка</small></button></div>
-      <p class="label step" style="margin-top:12px"><b>2</b>Кинь видео или ссылку</p></div>`:""}<div class="drop sm" id="bl_drop"><b>Перетащи видео сюда</b><span>или нажми, чтобы выбрать. Длинное (больше 3 минут) — найду лучшие моменты, короткое встанет в очередь целиком</span><em id="bl_up"></em></div>
-    <button class="btn" id="bl_yt" style="--k:#e8321f">Целое видео с YouTube…</button>
+      <p class="label step" style="margin-top:12px"><b>2</b>Кинь видео или ссылку</p></div>`:""}<div class="drop sm" id="bl_drop"><b>Перетащи видео сюда</b><span>или нажми, чтобы выбрать. Длинное (больше 3 минут) — найду лучшие моменты, короткое встанет в очередь целиком</span><em id="bl_up"></em><div class="dlink" id="bl_link"><input class="inp" id="bl_url" placeholder="или вставь ссылку (YouTube…)" autocomplete="off"><button class="btn small-primary" id="bl_urlgo">Найти</button></div></div>
+    <button class="btn" id="bl_yt" style="--k:#e8321f;display:none">Целое видео с YouTube…</button>
     <button class="btn" id="bl_ready">📁 Готовые ролики</button>${r0.mass?"":`
     <button class="btn" id="bl_ttan" style="--k:var(--ok)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 20h18M6 16v-5M11 16V7M16 16v-8M21 16V4"/></svg>Аналитика TikTok</button>`}`;
   if($("#bl_ttan")&&ttOpen)$("#bl_ttan").onclick=ttOpen;   /* не bl_tt: так зовётся поле заголовка */
@@ -2023,7 +2023,15 @@ async function blogMode(){document.documentElement.dataset.theme="redblack";
     if(r.error)return toast(r.error,false);
     toast(r.long?"Ищу лучшие моменты — ход в панели «Монтаж», они появятся в очереди слева":`В очереди: ${r.queued}`);};
   const dz=q("#bl_drop"),up=q("#bl_up");
-  dz.onclick=async()=>{const r=await api("blog",{act:"pick"});if((r.files||[]).length)start({files:r.files});};
+  dz.onclick=async e=>{if(e.target.closest("#bl_link"))return;const r=await api("blog",{act:"pick"});if((r.files||[]).length)start({files:r.files});};
+  /* ссылка: поле в рамке или Ctrl+V в любом месте окна */
+  const isUrl=t=>/^https?:\/\/\S+$/i.test(t);
+  const goUrl=()=>{const i=q("#bl_url"),url=i.value.trim();if(!isUrl(url))return toast("Вставь ссылку на видео",false);
+    i.value="";q("#bl_yt").onclick();const y=document.querySelector(".modal #y_url");if(y)y.value=url;};   /* то же окно: сколько и какой длины моменты */
+  q("#bl_urlgo").onclick=goUrl;q("#bl_url").onkeydown=e=>{if(e.key==="Enter")goUrl();};
+  if(!window._blPaste){window._blPaste=1;addEventListener("paste",e=>{const i=q("#bl_url");if(!i||!document.body.contains(i))return;
+    const el=document.activeElement;if(el&&el!==i&&(el.isContentEditable||/^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName)))return;
+    const t=(e.clipboardData&&e.clipboardData.getData("text")||"").trim();if(!isUrl(t))return;e.preventDefault();i.value=t;goUrl();});}
   const upload=async fl=>{const fs=[...fl].filter(f=>/\.(mp4|mov|mkv|webm|avi|m4v)$/i.test(f.name));
     if(!fs.length)return toast("Это не видео",false);const paths=[];
     for(const [i,f] of fs.entries()){up.textContent=`загружаю ${i+1} из ${fs.length}: ${f.name}`;
